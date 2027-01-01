@@ -766,10 +766,14 @@ class Handler(BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
-    server = ThreadingHTTPServer(("127.0.0.1", PORT), Handler)  # this Mac only
+    # Localhost by default. Set ASSISTANT_HOST=0.0.0.0 to let other machines on
+    # your network reach it — there is no password, so only do that on a network
+    # you trust.
+    HOST = os.environ.get("ASSISTANT_HOST", "127.0.0.1")
+    server = ThreadingHTTPServer((HOST, PORT), Handler)
     server.daemon_threads = True
     server.assistant = Assistant()
-    print(f"Ready: http://127.0.0.1:{PORT}  ({CFG['model']})", flush=True)
+    print(f"Ready: http://{HOST}:{PORT}  ({CFG['model']})", flush=True)
     try:
         server.serve_forever()
     except KeyboardInterrupt:
