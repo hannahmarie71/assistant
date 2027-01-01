@@ -644,6 +644,10 @@ class Assistant:
 # ── The page ────────────────────────────────────────────────────────────────────────────────────────────────────────
 KINDS = {".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml", ".png": "image/png", ".ico": "image/x-icon"}
 HOSTS = {f"127.0.0.1:{PORT}", f"localhost:{PORT}"}
+# Running on a home server? List the addresses you will reach it on, comma
+# separated, e.g. ASSISTANT_HOSTS="10.0.0.233:8770". Keeps the rebinding
+# guard in place for everything else.
+HOSTS |= {h.strip() for h in os.environ.get("ASSISTANT_HOSTS", "").split(",") if h.strip()}
 
 
 class Handler(BaseHTTPRequestHandler):
