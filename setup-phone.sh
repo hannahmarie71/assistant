@@ -20,22 +20,30 @@ pkg install -y python tzdata git
 
 say "Looking for Ollama"
 if ! command -v ollama >/dev/null 2>&1; then
+  if ! pkg search ollama 2>/dev/null | grep -q '^ollama'; then
+    say "Adding the Termux User Repository (that is where Ollama lives)"
+    pkg install -y tur-repo
+    pkg update -y
+  fi
   if pkg search ollama 2>/dev/null | grep -q '^ollama'; then
     pkg install -y ollama
   else
     cat >&2 <<'MSG'
 
-Ollama is not in your Termux repositories.
+Ollama still is not available.
 
-Two things to check:
-  1. Install Termux from F-Droid or GitHub, NOT the Play Store.
-     The Play Store build is old and has fewer packages.
-  2. Then run:  pkg install tur-repo  and try this script again.
+The usual cause is Termux from the Play Store, which is years out of date
+and has far fewer packages. Uninstall it and install Termux from F-Droid:
+
+    https://f-droid.org/packages/com.termux/
+
+Then run this script again.
 
 MSG
     exit 1
   fi
 fi
+echo "    ollama $(ollama --version 2>/dev/null | head -1)"
 
 say "Keeping Termux awake (phones kill background processes)"
 termux-wake-lock || true
